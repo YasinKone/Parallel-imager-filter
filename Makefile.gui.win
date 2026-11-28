@@ -1,0 +1,43 @@
+
+CXX = g++
+
+IMGUI_DIR = external/imgui
+IMPLOT_DIR = external/implot
+
+CXXFLAGS = -std=c++17 -O3 -Wall -Wextra -fopenmp \
+    -Iinclude \
+    -I$(IMGUI_DIR) \
+    -I$(IMGUI_DIR)/backends \
+    -I$(IMPLOT_DIR)
+
+LDFLAGS = -fopenmp \
+    -static-libgcc \
+    -static-libstdc++ \
+    -lglfw3 \
+    -lopengl32 \
+    -lgdi32 \
+    -lcomdlg32
+
+IMGUI_SRC = \
+    $(IMGUI_DIR)/imgui.cpp \
+    $(IMGUI_DIR)/imgui_draw.cpp \
+    $(IMGUI_DIR)/imgui_tables.cpp \
+    $(IMGUI_DIR)/imgui_widgets.cpp \
+    $(IMGUI_DIR)/backends/imgui_impl_glfw.cpp \
+    $(IMGUI_DIR)/backends/imgui_impl_opengl3.cpp \
+    $(IMPLOT_DIR)/implot.cpp \
+    $(IMPLOT_DIR)/implot_items.cpp
+
+TARGET = image_filter_gui.exe
+
+all: $(TARGET)
+
+$(TARGET): src/gui.cpp src/file_picker_win.cpp $(IMGUI_SRC)
+	$(CXX) $(CXXFLAGS) src/gui.cpp src/file_picker_win.cpp $(IMGUI_SRC) -o $(TARGET) $(LDFLAGS)
+	cp /ucrt64/bin/glfw3.dll .
+	cp /ucrt64/bin/libgomp-1.dll .
+
+clean:
+	rm -f $(TARGET)
+
+.PHONY: all clean
